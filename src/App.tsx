@@ -278,7 +278,7 @@ export default function App() {
   // Handles importing of parsed shared item (page / album)
   const handleImportSharedData = async () => {
     if (!checkDataCreationAllowed()) {
-      setShowShareResultModal(false); // Close the share result modal to show the subscription paywall
+      setShowShareResultModal(false);
       return;
     }
     if (!sharedData) return;
@@ -308,7 +308,7 @@ export default function App() {
         const newAlbumId = `album_${Date.now()}_shared`;
         const newAlbum: ProjectAlbum = {
           id: newAlbumId,
-          name: `${sourceAlbum.name} (Abonnement)`,
+          name: `${sourceAlbum.name} (Geteilt)`,
           color: sourceAlbum.color || '#3b82f6',
           icon: sourceAlbum.icon || '📁',
           isSubscription: true,
@@ -724,9 +724,9 @@ export default function App() {
   const handleDeletePage = async (id: string) => {
     const targetPage = pages.find(p => p.id === id);
     const isSub = targetPage?.isSubscription === true;
-    const confirmTitle = isSub ? 'Abonnement beenden' : 'Seite löschen';
+    const confirmTitle = isSub ? 'Freigabe entfernen' : 'Seite löschen';
     const confirmMsg = isSub 
-      ? 'Möchtest du dieses Abonnement wirklich beenden? Die Seite wird aus deiner Liste entfernt.' 
+      ? 'Möchtest du diese freigegebene Seite wirklich aus deiner Liste entfernen?' 
       : 'Möchtest du diese Seite wirklich unwiderruflich aus deiner lokalen IndexedDB und Google Drive Cloud löschen?';
 
     showConfirm(
@@ -872,9 +872,9 @@ export default function App() {
     if (!album) return;
 
     const isSub = album.isSubscription === true;
-    const confirmTitle = isSub ? 'Abonnement beenden' : 'Projektalbum löschen';
+    const confirmTitle = isSub ? 'Freigabe entfernen' : 'Projektalbum löschen';
     const confirmMsg = isSub 
-      ? `Möchtest du das Abonnement "${album.name}" wirklich kündigen? Alle darin enthaltenen abonnierten Seiten werden ebenfalls entfernt.`
+      ? `Möchtest du das geteilte Album "${album.name}" wirklich entfernen? Alle darin enthaltenen freigegebenen Seiten werden ebenfalls entfernt.`
       : `Möchtest du das Projektalbum "${album.name}" wirklich löschen? Alle enthaltenen Seiten werden auf ein anderes Projekt übertragen.`;
 
     showConfirm(
@@ -1734,10 +1734,10 @@ export default function App() {
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-slate-900 font-sans leading-tight">
-                      Abo-Kanal konfigurieren
+                      Freigabe konfigurieren
                     </h2>
                     <p className="text-[11px] text-slate-500 font-sans mt-0.5">
-                      {sharingPageId ? 'Einzelne Notizseite zum Abonnieren freigeben' : 'Projekt-Ordner zum Abonnieren freigeben'}
+                      {sharingPageId ? 'Einzelne Notizseite zur Ansicht freigeben' : 'Projekt-Ordner zur Ansicht freigeben'}
                     </p>
                   </div>
                 </div>
@@ -1756,10 +1756,10 @@ export default function App() {
                     </div>
                     <div className="text-left">
                       <span className="text-xs font-bold text-slate-800 block font-sans">
-                        Abonnenten-Modus (Schreibgeschützt / Nur lesen)
+                        Schreibgeschützt / Nur lesen
                       </span>
                       <span className="text-[10.5px] text-slate-500 leading-normal block font-sans mt-0.5">
-                        Standard & Erforderlich. Andere abonnieren das Dokument schreibgeschützt und erhalten deine Aktualisierungen. Deine Originaldatei auf Google Drive ist zu 100% geschützt und kann von Abonnenten nicht editiert werden.
+                        Standard & Erforderlich. Andere können das Dokument schreibgeschützt einsehen und erhalten deine Aktualisierungen. Deine Originaldatei auf Google Drive ist zu 100% geschützt und kann von anderen nicht editiert werden.
                       </span>
                     </div>
                   </div>
@@ -1780,7 +1780,7 @@ export default function App() {
                     onClick={executeSharing}
                     className="flex-1 py-2 bg-[#0288D1] hover:bg-[#0288D1]/90 text-white font-bold rounded-lg text-xs cursor-pointer transition-all duration-150 shadow-xs"
                   >
-                    Abonnement-Link generieren
+                    Freigabe-Link generieren
                   </button>
                 </div>
               </div>
@@ -1798,7 +1798,7 @@ export default function App() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-800 font-sans">
-                    Abonnement-Kanal wird eingerichtet... 📡
+                    Freigabe wird eingerichtet... 📡
                   </h3>
                   <p className="text-slate-500 text-[11px] mt-1 font-sans mx-auto max-w-[280px] leading-relaxed">
                     Wir bereiten eine freigegebene Instanz auf deinem Google Drive vor und konfigurieren die Zugriffsrechte automatisch.
@@ -1811,7 +1811,7 @@ export default function App() {
                 </div>
                 
                 <div className="text-[10px] text-slate-400 font-sans flex items-center justify-center gap-1.5 pt-1">
-                  <span>Sichere Abo-Kopplung aktiv (Abonnenten-Modus)</span>
+                  <span>Sichere Freigabe aktiv</span>
                   <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
               </div>
@@ -1821,10 +1821,10 @@ export default function App() {
               /* Step 3: Final ready-to-copy link screen */
               <>
                 <h2 className="text-lg font-bold text-slate-900 mb-2 font-sans flex items-center gap-2">
-                  <span>Abonnement-Kanal aktiv!</span> 📡
+                  <span>Freigabe-Link aktiv!</span> 📡
                 </h2>
                 <p className="text-slate-600 text-xs mb-4 leading-relaxed font-sans text-left">
-                  Dieses Dokument wurde als <strong className="text-slate-800">schreibgeschütztes Abonnement (Abo-Modus)</strong> auf deinem Google Drive bereitgestellt. Sende diesen Link an andere, damit sie es abonnieren können:
+                  Dieses Dokument wurde als <strong className="text-slate-800">schreibgeschützte Freigabe</strong> auf deinem Google Drive bereitgestellt. Sende diesen Link an andere, damit sie es ansehen können:
                 </p>
  
                 <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 p-2.5 rounded-lg mb-6">

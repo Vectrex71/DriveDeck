@@ -204,10 +204,10 @@ export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps
             <section className="space-y-3">
               <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
                 <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
-                5. No Payment Processors / 100% Free
+                5. 100% Free / No Financial Data
               </h2>
               <p>
-                DriveDeck is completely free and does not integrate any third-party payment gateways (such as Stripe or PayPal). No financial, credit card, or banking details are ever requested, transmitted, or processed.
+                DriveDeck is completely free for everyone. No financial, credit card, or banking details are ever requested, transmitted, or processed.
               </p>
             </section>
 
@@ -426,10 +426,10 @@ export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps
           <section className="space-y-3">
             <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
               <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
-              5. Keine Zahlungsdienstleister &amp; Keine Gebühren
+              5. 100% Kostenlos / Keine Finanzdaten
             </h2>
             <p>
-              DriveDeck bindet keinerlei externe Zahlungsdienstleister oder Checkout-Schnittstellen (wie z.B. Stripe oder PayPal) ein. Die Applikation ist vollkommen kostenfrei nutzbar. Es werden zu keinem Zeitpunkt finanzielle Transaktionen, Bankverbindungen oder Kreditkartendaten erfasst oder verarbeitet.
+              Die Applikation ist für alle vollkommen kostenfrei nutzbar. Es werden zu keinem Zeitpunkt finanzielle Transaktionen, Bankverbindungen oder Kreditkartendaten erfasst oder verarbeitet.
             </p>
           </section>
 

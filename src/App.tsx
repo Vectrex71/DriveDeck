@@ -24,10 +24,13 @@ import KanbanBoard from './components/KanbanBoard';
 import SettingsPage from './components/SettingsPage';
 import Library from './components/Library';
 import Photos from './components/Photos';
-import { HelpCircle, FolderSync, Info, Plus, Sparkles, User, Share2, Loader2, Eye, Edit3, AlertTriangle, Bell, X } from 'lucide-react';
+import DomainMigrationBanner from './components/DomainMigrationBanner';
+import SupportModal, { GitHubIcon, GITHUB_REPO_URL } from './components/SupportModal';
+import { HelpCircle, FolderSync, Info, Plus, Sparkles, User, Share2, Loader2, Eye, Edit3, AlertTriangle, Bell, X, Copy, Check, ExternalLink, ArrowRight, Heart } from 'lucide-react';
 import { initAuth, logout, googleSignIn, googleSignInRedirect, handleRedirectResult } from './lib/googleAuth';
 import { executeDriveSync, executeAlbumsSync, sharePageOnDrive, shareAlbumOnDrive, downloadSharedFile, registerDeletedId } from './lib/driveSync';
 import { checkAllDueReminders, ReminderNotificationEvent } from './lib/notificationService';
+import { sendMonitorHit } from './lib/monitor';
 
 export default function App() {
   const { language } = useLanguage();
@@ -41,7 +44,10 @@ export default function App() {
   const [user, setUser] = useState<any | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [signInError, setSignInError] = useState<{ code?: string; message: string; showRedirectSuggestion?: boolean } | null>(null);
+  const [domainCopied, setDomainCopied] = useState(false);
+  const [originCopied, setOriginCopied] = useState(false);
   const [activeReminder, setActiveReminder] = useState<ReminderNotificationEvent | null>(null);
+  const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
 
   // Admin status check (hj.wuethrich@gmail.com is registered as System Admin)
   const isAdmin = isUserAdmin(user?.email) || isUserAdmin(localStorage.getItem('drivedeck_admin_email'));
@@ -141,6 +147,11 @@ export default function App() {
   }, [activeAlbumId]);
 
   // --- SHARING INTEGRATION (OPTION B) ---
+
+  // Passive telemetry beacon (1x per session)
+  useEffect(() => {
+    sendMonitorHit();
+  }, []);
 
   // Check URL search parameters on boot/mount for sharedFileId
   useEffect(() => {
@@ -375,9 +386,26 @@ export default function App() {
   // Handle redirect login check on page mount/load
   useEffect(() => {
     handleRedirectResult()
-      .then((res) => {
+      .then(async (res) => {
         if (res) {
           console.log('[Auth] Successful redirect login handle:', res.user.email);
+          setUser(res.user);
+          setToken(res.accessToken);
+
+          let pageId = activePageId;
+          if (!pageId || pageId === 'landing') {
+            const loadedPages = pages.length > 0 ? pages : await getAllPages();
+            if (loadedPages.length > 0) {
+              pageId = loadedPages[0].id;
+            } else {
+              const welcome = createWelcomePage(language);
+              await savePage(welcome);
+              setPages([welcome]);
+              pageId = welcome.id;
+            }
+          }
+          setActivePageId(pageId);
+          navigate('/Willkommen');
         }
       })
       .catch((err: any) => {
@@ -389,6 +417,13 @@ export default function App() {
         });
       });
   }, []);
+
+  // Auto-navigate to /Willkommen if user is authenticated and on landing page /
+  useEffect(() => {
+    if (user && token && (currentPath === '/' || currentPath === '')) {
+      navigate('/Willkommen');
+    }
+  }, [user, token, currentPath]);
 
   // Trigger automatic synchronization when token becomes available
   useEffect(() => {
@@ -1008,21 +1043,240 @@ export default function App() {
   const isWorkspacePath = currentPath.toLowerCase() === '/willkommen';
   const isAuthenticated = !!user && !!token;
 
+  const renderSignInErrorModal = () => {
+    if (!signInError) return null;
+    const currentHostname = typeof window !== 'undefined' ? (window.location.hostname || 'drivedeck.syn-labs.app') : 'drivedeck.syn-labs.app';
+    const currentOrigin = typeof window !== 'undefined' ? (window.location.origin || 'https://drivedeck.syn-labs.app') : 'https://drivedeck.syn-labs.app';
+    const isCustomDomain = currentHostname !== 'localhost' && !currentHostname.includes('run.app') && !currentHostname.includes('firebaseapp.com');
+
+    return (
+      <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-[100] backdrop-blur-xs animate-in fade-in transition-all">
+        <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div className="flex items-center space-x-3 text-rose-600">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0 border border-rose-100">
+                <FolderSync className="w-5 h-5 animate-pulse text-rose-600" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 leading-tight">Google-Anmeldung</h3>
+                <p className="text-[11px] text-slate-500 font-sans">
+                  {isCustomDomain 
+                    ? `Status für Domain ${currentHostname}` 
+                    : 'Hinweis zur Authentifizierung'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSignInError(null)}
+              className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="space-y-4 text-xs text-slate-700">
+            {/* Primary Action Button */}
+            <div className="bg-gradient-to-br from-[#0288D1] to-[#01579B] text-white p-4.5 rounded-xl shadow-md space-y-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-amber-300 shrink-0 animate-pulse" />
+                <span className="font-extrabold text-sm text-white">Google-Anmeldung starten</span>
+              </div>
+              <p className="text-[11px] leading-relaxed text-sky-100">
+                Klicke auf den Button, um dich direkt mit deinem Google-Konto zu verbinden:
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setSignInError(null);
+                    try {
+                      const res = await googleSignIn();
+                      if (res) {
+                        navigate('/Willkommen');
+                      }
+                    } catch (popErr: any) {
+                      setSignInError({
+                        code: popErr?.code || popErr?.error || 'auth/popup-closed',
+                        message: popErr?.message || popErr?.error_description || 'PopUp geschlossen',
+                        showRedirectSuggestion: true
+                      });
+                    }
+                  }}
+                  className="flex-1 text-center px-4 py-2.5 bg-white hover:bg-sky-50 text-[#0288D1] font-black rounded-lg cursor-pointer shadow-sm text-xs transition-all flex items-center justify-center gap-2"
+                >
+                  <span>Anmeldung wiederholen</span>
+                  <ArrowRight className="w-4 h-4 text-[#0288D1]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setSignInError(null);
+                    try {
+                      await googleSignInRedirect();
+                    } catch (redirectErr: any) {
+                      setSignInError({
+                        code: redirectErr?.code,
+                        message: redirectErr?.message || 'Redirect ebenfalls fehlgeschlagen.',
+                        showRedirectSuggestion: false
+                      });
+                    }
+                  }}
+                  className="px-3 py-2 bg-sky-700/60 hover:bg-sky-700 text-white font-bold rounded-lg cursor-pointer text-[11px] transition-all"
+                >
+                  Per Weiterleitung (Redirect)
+                </button>
+              </div>
+            </div>
+
+            {/* Domain-Checkliste */}
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+              <div className="flex items-center gap-2 font-bold text-xs text-slate-800">
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                <span>Google Cloud Console Einstellungen für {currentHostname}:</span>
+              </div>
+
+              {/* Step 1: Google Cloud Console */}
+              <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                    <span className="w-4.5 h-4.5 rounded-full bg-[#0288D1] text-white flex items-center justify-center text-[10px] font-bold">1</span>
+                    Google Cloud Console: Autorisierte JavaScript-Quelle
+                  </span>
+                  <a
+                    href="https://console.cloud.google.com/apis/credentials?project=gen-lang-client-0163563504"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#0288D1] hover:text-[#0277bd] font-bold hover:underline"
+                  >
+                    <span>GCP öffnen</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Unter <strong>OAuth 2.0-Client-IDs</strong> ➔ Web-Client ➔ <strong>Autorisierte JavaScript-Quellen</strong> muss exakt eingetragen sein:
+                </p>
+                <div className="flex items-center gap-2 bg-slate-50 border border-slate-250 p-1.5 rounded-lg font-mono text-[11px] text-slate-800">
+                  <code className="flex-1 select-all font-bold text-[#0288D1]">{currentOrigin}</code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(currentOrigin);
+                      setOriginCopied(true);
+                      setTimeout(() => setOriginCopied(false), 2000);
+                    }}
+                    className="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-250 rounded text-[10px] font-sans font-semibold text-slate-700 cursor-pointer flex items-center gap-1 transition-colors"
+                  >
+                    {originCopied ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-600" />
+                        <span className="text-emerald-700">Kopiert!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3 text-slate-500" />
+                        <span>Kopieren</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Step 2: Firebase Console */}
+              <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                    <span className="w-4.5 h-4.5 rounded-full bg-[#0288D1] text-white flex items-center justify-center text-[10px] font-bold">2</span>
+                    Firebase Console: Autorisierte Domain
+                  </span>
+                  <a
+                    href="https://console.firebase.google.com/project/gen-lang-client-0163563504/authentication/settings"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#0288D1] hover:text-[#0277bd] font-bold hover:underline"
+                  >
+                    <span>Konsole öffnen</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Unter <strong>Authentication ➔ Einstellungen ➔ Autorisierte Domains</strong>:
+                </p>
+                <div className="flex items-center gap-2 bg-slate-50 border border-slate-250 p-1.5 rounded-lg font-mono text-[11px] text-slate-800">
+                  <code className="flex-1 select-all font-bold text-[#0288D1]">{currentHostname}</code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(currentHostname);
+                      setDomainCopied(true);
+                      setTimeout(() => setDomainCopied(false), 2000);
+                    }}
+                    className="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-250 rounded text-[10px] font-sans font-semibold text-slate-700 cursor-pointer flex items-center gap-1 transition-colors"
+                  >
+                    {domainCopied ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-600" />
+                        <span className="text-emerald-700">Kopiert!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3 text-slate-500" />
+                        <span>Kopieren</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Diagnostic Details */}
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[10px] text-slate-500 font-mono space-y-0.5">
+              <div><strong className="text-slate-700">Status / Code:</strong> {signInError.code || 'Unbekannt'}</div>
+              <div className="break-all"><strong className="text-slate-700">Details:</strong> {signInError.message || 'Keine Detailnachricht'}</div>
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setSignInError(null)}
+                className="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+              >
+                Schließen
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const isPrivacyPath = currentPath.toLowerCase() === '/datenschutz';
   const isTermsPath = currentPath.toLowerCase() === '/nutzungsbedingungen';
 
   if (isPrivacyPath) {
-    return <PrivacyPolicyPage onNavigate={navigate} />;
+    return (
+      <div className="flex flex-col min-h-screen w-full">
+        <DomainMigrationBanner />
+        <PrivacyPolicyPage onNavigate={navigate} />
+      </div>
+    );
   }
 
   if (isTermsPath) {
-    return <TermsOfServicePage onNavigate={navigate} />;
+    return (
+      <div className="flex flex-col min-h-screen w-full">
+        <DomainMigrationBanner />
+        <TermsOfServicePage onNavigate={navigate} />
+      </div>
+    );
   }
 
   if (!isWorkspacePath || !isAuthenticated) {
     return (
-      <div id="landing-page-root" className="flex h-screen w-screen overflow-hidden bg-slate-50">
+      <div id="landing-page-root" className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50">
+        <DomainMigrationBanner />
         <LandingPage 
+          isAuthenticated={isAuthenticated}
           onNavigate={navigate}
           onConnectDrive={async (method) => {
             setSignInError(null);
@@ -1050,17 +1304,10 @@ export default function App() {
                 navigate('/Willkommen');
               }
             } catch (e: any) {
-              const isCancelled = 
-                e?.code === 'auth/cancelled-popup-request' ||
-                e?.code === 'auth/popup-closed-by-user';
-              if (isCancelled) {
-                console.log('[Auth] Google Sign-In vom Nutzer abgebrochen oder geschlossen.');
-                return;
-              }
               console.error('Anmeldung fehlgeschlagen:', e);
               setSignInError({
-                code: e?.code || 'auth/unauthorized-domain',
-                message: e?.message || 'Die Anmeldung wurde abgebrochen.',
+                code: e?.code || e?.error || 'auth/popup-closed',
+                message: e?.message || e?.error_description || 'Das Google-Anmeldefenster hat sich geschlossen oder konnte nicht geladen werden.',
                 showRedirectSuggestion: true
               });
             }
@@ -1111,21 +1358,26 @@ export default function App() {
             </div>
           </div>
         )}
+
+        {/* Render Sign In Error Modal on Landing Page */}
+        {renderSignInErrorModal()}
       </div>
     );
   }
 
   return (
-    <div id="app-container" className="flex h-screen w-screen overflow-hidden bg-notion-bg text-notion-text font-sans">
+    <div id="app-container" className="flex flex-col h-screen w-screen overflow-hidden bg-notion-bg text-notion-text font-sans">
+      <DomainMigrationBanner />
       
-      {/* Shaded backdrop for mobile when sidebar is open */}
-      {isSidebarOpen && (
-        <div 
-          onClick={() => setSidebarOpen(false)}
-          className="lg:hidden fixed inset-0 bg-slate-900/40 z-25 transition-opacity duration-250 backdrop-blur-[1px] animate-in fade-in"
-          title="Sidebar schließen"
-        />
-      )}
+      <div className="flex-1 flex min-h-0 w-full overflow-hidden relative">
+        {/* Shaded backdrop for mobile when sidebar is open */}
+        {isSidebarOpen && (
+          <div 
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden fixed inset-0 bg-slate-900/40 z-25 transition-opacity duration-250 backdrop-blur-[1px] animate-in fade-in"
+            title="Sidebar schließen"
+          />
+        )}
 
       {/* Sidebar Component */}
       <Sidebar
@@ -1239,6 +1491,31 @@ export default function App() {
               </div>
             )}
             
+            {/* Support Heart button & GitHub link */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIsSupportModalOpen(true)}
+                id="workspace-support-heart-btn"
+                className="group p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all cursor-pointer flex items-center justify-center"
+                title={language === 'de' ? 'DriveDeck unterstützen' : 'Support DriveDeck'}
+                aria-label={language === 'de' ? 'DriveDeck unterstützen' : 'Support DriveDeck'}
+              >
+                <Heart className="w-4 h-4 fill-rose-500/15 group-hover:fill-rose-500 transition-colors" />
+              </button>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                id="workspace-github-link"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all cursor-pointer flex items-center justify-center"
+                title="GitHub — Vectrex71/DriveDeck"
+                aria-label="GitHub Repository"
+              >
+                <GitHubIcon className="w-4 h-4" />
+              </a>
+            </div>
+
             {/* Modern clickable profile/settings button in the top right header */}
             <button
               onClick={() => setActivePageId('settings')}
@@ -1379,6 +1656,7 @@ export default function App() {
           </div>
         )}
       </div>
+      </div>
 
       {/* Cloud Sync Information Onboarding Modal */}
       {showSyncInfoModal && (
@@ -1435,138 +1713,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Google Login Error / Redirect Suggestion Model */}
-      {signInError && (
-        <div className="fixed inset-0 bg-notion-text/40 flex items-center justify-center p-4 z-[100] backdrop-blur-2xs animate-in fade-in transition-all">
-          <div className="bg-white rounded-lg max-w-lg w-full p-6 shadow-xl border border-notion-border animate-in zoom-in-95 duration-150">
-            <div className="flex items-center space-x-2.5 mb-3 text-rose-600">
-              <FolderSync className="w-5 h-5 animate-pulse" />
-              <h3 className="text-base font-bold text-notion-text leading-tight">Google-Anmeldung fehlgeschlagen</h3>
-            </div>
-            
-            {signInError.code === 'auth/unauthorized-domain' ? (
-              <div className="space-y-3.5 text-xs text-notion-text">
-                <p className="text-xs text-rose-950 bg-rose-50 border border-rose-100 rounded-lg p-3 leading-relaxed">
-                  <strong>⚠️ Obwohl du es eingetragen hast, blockiert Google:</strong> 
-                  Deine Screenshots beweisen, dass du sowohl in Firebase als auch in Google Cloud alle Adressen korrekt eingepflegt hast. Wenn es trotzdem blockiert, liegt das an den folgenden <strong>3 extrem feinsinnigen Details</strong>:
-                </p>
-
-                <div className="space-y-3.5">
-                  <div className="bg-amber-50/80 p-3 rounded-lg border border-amber-200/50 space-y-1.5 leading-relaxed">
-                    <h4 className="font-bold text-amber-950">1. Die Wildcard-Falle (GCP API-Schlüssel &quot;/*&quot;):</h4>
-                    <p className="text-[11px] opacity-90">
-                      Der Eintrag <code className="font-mono bg-white px-1">https://drivedeck.xyz/*</code> <strong>erfordert</strong> oft zwingend, dass nach dem Schrägstrich ein Pfad steht. Bei einer Anfrage ohne Pfad (Root-Aufruf) blockiert Google!
-                    </p>
-                    <p className="text-[11px] font-bold text-amber-950">👉 Schnelle Lösung:</p>
-                    <p className="text-[11px] opacity-90">
-                      Füge deine Domains in GCP zusätzlich <strong>ohne Wildcards und Schrägstriche</strong> hinzu (z.B. <code className="font-mono bg-white px-1">https://drivedeck.xyz</code> und <code className="font-mono bg-white px-1">https://gen-lang-client-0163563504.firebaseapp.com</code>).
-                    </p>
-                    <p className="text-[11px] opacity-90">
-                      <em>Alternativ:</em> Schalte den Schlüssel in GCP unter &quot;Anwendungseinschränkungen&quot; kurz auf <strong>&quot;Keine&quot;</strong> und klicke Speichern. Wenn es dann klappt, liegt es zu 100% am Format deiner Referrer-Liste!
-                    </p>
-                  </div>
-
-                  <div className="bg-sky-50/70 p-3 rounded-lg border border-sky-200/40 space-y-1.5 leading-relaxed">
-                    <h4 className="font-bold text-sky-950">2. OAuth-Zustimmungsbildschirm (Consent Screen):</h4>
-                    <p className="text-[11px] opacity-90">
-                      In deiner GCP-Seitenleiste siehst du den Menüpunkt <strong>&quot;OAuth-Zustimmungsbildschirm&quot;</strong>. 
-                      Scrolle dort nach unten bis zu <strong>&quot;Autorisierte Domains&quot;</strong> und stelle sicher, dass deine Domain <code className="font-mono text-sky-900 bg-white/70 px-1">drivedeck.xyz</code> (ohne Wildcard oder https://) dort eingetragen und gespeichert ist!
-                    </p>
-                  </div>
-
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-200/80 space-y-1.5 leading-relaxed">
-                    <h4 className="font-bold text-slate-900">3. Inkognito-Modus testen:</h4>
-                    <p className="text-[11px] opacity-90">
-                      Verbindungsprobleme können durch Browser-Cache oder Cookies verfälscht werden. Öffne ein <strong>privates/Inkognito-Fenster</strong> und teste dort die Anmeldung!
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-blue-50 border border-blue-150 p-3.5 rounded-lg space-y-2.5">
-                  <span className="font-bold block text-blue-950">🚀 100% zuverlässige Ausweichlösung:</span>
-                  <p className="text-[11px] text-blue-900 leading-relaxed">
-                    Nutze die <strong>Weiterleitung (Redirect)</strong>. Anstatt eines Popups leitet dich diese direkt auf die sichere Google-Seite um und nach erfolgreicher Anmeldung wieder zurück – das umgeht Popup-Blocker und Cookie-Sperren komplett!
-                  </p>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      setSignInError(null);
-                      try {
-                        await googleSignInRedirect();
-                      } catch (redirectErr: any) {
-                        setSignInError({
-                          code: redirectErr?.code,
-                          message: redirectErr?.message || 'Redirect ebenfalls fehlgeschlagen.',
-                          showRedirectSuggestion: false
-                        });
-                      }
-                    }}
-                    className="w-full text-center px-4 py-2 bg-accent-blue hover:opacity-95 text-white font-bold rounded cursor-pointer shadow-xs text-xs animate-pulse"
-                  >
-                    Per Weiterleitung (Redirect) anmelden
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <p className="text-xs text-notion-text leading-relaxed mb-3">
-                  Das Google-Anmeldefenster (Popup) konnte nicht geladen werden oder hat sich sofort wieder geschlossen. Dies liegt meistens an einer der folgenden Ursachen:
-                </p>
-
-                <ul className="space-y-1.5 list-disc pl-4 text-[11px] text-notion-secondary mb-4 leading-normal">
-                  <li><strong>Popup-Blocker:</strong> Dein Browser blockiert Popups für diese Webseite (z. B. unter iOS/Safari, Brave oder Chrome Mobile).</li>
-                  <li><strong>Einschränkung für Drittanbieter-Cookies:</strong> In manchen Browsern (z. B. Chrome Inkognito oder Safari &quot;Cross-Site-Tracking verhindern&quot;) werden Verbindungen zwischen verschiedenen Domains für Popups unterbunden.</li>
-                  <li><strong>In Autorisierungs-Phase (Testmodus):</strong> In der aktuellen Google-Testphase muss deine E-Mail explizit als Test-User im Google Cloud-Projekt autorisiert sein.</li>
-                </ul>
-              </>
-            )}
-
-            <div className="bg-rose-50 border border-rose-100 rounded-lg p-3 text-[11px] text-rose-800 my-4 font-mono break-all leading-normal">
-              <span className="font-bold">Fehler-Code:</span> {signInError.code || 'Unbekannt'}
-              <br />
-              <span className="font-bold">Fehler-Details:</span> {signInError.message || 'Fenster geschlossen oder geblockt.'}
-            </div>
-
-            {signInError.showRedirectSuggestion && signInError.code !== 'auth/unauthorized-domain' && (
-              <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 text-[11px] text-sky-950 mb-4 space-y-2">
-                <span className="font-bold block text-sky-950">🚀 100% verlässliche Ausweichlösung:</span>
-                <p className="leading-relaxed">
-                  Nutze das <strong>Login per Weiterleitung (Redirect)</strong>. Dabei wirst du direkt auf die sichere Google-Seite weitergeleitet und kehrst nach erfolgreicher Anmeldung wieder hierher zurück. Dies umgeht Popup-Blocker und Cookie-Sperren komplett!
-                </p>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    setSignInError(null);
-                    try {
-                      await googleSignInRedirect();
-                    } catch (redirectErr: any) {
-                      setSignInError({
-                        code: redirectErr?.code,
-                        message: redirectErr?.message || 'Redirect ebenfalls fehlgeschlagen.',
-                        showRedirectSuggestion: false
-                      });
-                    }
-                  }}
-                  className="w-full text-center px-4 py-2 bg-accent-blue hover:opacity-95 text-white font-bold rounded cursor-pointer shadow-xs text-xs"
-                >
-                  Jetzt per Weiterleitung (Redirect) anmelden
-                </button>
-              </div>
-            )}
-
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={() => setSignInError(null)}
-                className="px-3 py-1.5 border border-notion-border text-notion-secondary hover:bg-notion-sidebar rounded text-xs font-semibold cursor-pointer transition-colors"
-                id="close-signin-error-modal"
-              >
-                Schließen
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Google Login Error / Redirect Suggestion Modal */}
+      {renderSignInErrorModal()}
 
       {/* SharedImportModal (Option B - Import shared doc) */}
       {showSharedImportModal && (
@@ -1961,6 +2109,12 @@ export default function App() {
           </button>
         </div>
       )}
+
+      {/* Support / Donation Modal */}
+      <SupportModal
+        isOpen={isSupportModalOpen}
+        onClose={() => setIsSupportModalOpen(false)}
+      />
 
     </div>
   );

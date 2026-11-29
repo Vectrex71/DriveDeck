@@ -47,6 +47,11 @@ export default function SettingsPage({
 }: SettingsPageProps) {
   const { language, setLanguage, t } = useLanguage();
   const [isExporting, setIsExporting] = useState(false);
+
+  const isCustomDomain = typeof window !== 'undefined' && 
+    window.location.hostname !== 'localhost' && 
+    window.location.hostname !== '127.0.0.1' && 
+    !window.location.hostname.includes('.europe-west3.run.app');
   const [notificationPerm, setNotificationPerm] = useState<string>(() => getNotificationPermission());
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
     return localStorage.getItem('drivedeck_tasks_sound') !== 'false';
@@ -309,18 +314,27 @@ export default function SettingsPage({
                   </div>
                   <div className="flex flex-col gap-1.5 shrink-0 font-sans">
                     <button
-                      onClick={() => onConnectDrive('popup')}
+                      onClick={() => onConnectDrive(isCustomDomain ? 'redirect' : 'popup')}
                       className="px-3.5 py-1.5 bg-[#0288D1] hover:bg-[#0277bd] text-white text-xs font-bold rounded cursor-pointer shadow-xs transition-colors flex items-center justify-center gap-1.5"
                     >
                       <Cloud className="w-3.5 h-3.5" />
-                      <span>{language === 'de' ? 'Drive verbinden' : 'Link Google Drive'}</span>
+                      <span>{isCustomDomain ? (language === 'de' ? 'Drive verbinden (Weiterleitung)' : 'Link Drive (Redirect)') : (language === 'de' ? 'Drive verbinden' : 'Link Google Drive')}</span>
                     </button>
-                    <button
-                      onClick={() => onConnectDrive('redirect')}
-                      className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-505 hover:text-slate-700 text-[10px] font-medium rounded cursor-pointer transition-colors text-center font-sans"
-                    >
-                      {language === 'de' ? 'Verzeichnis-Redirect (Alternativ)' : 'Manual Redirect (Alternative)'}
-                    </button>
+                    {isCustomDomain ? (
+                      <button
+                        onClick={() => onConnectDrive('popup')}
+                        className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-500 hover:text-slate-700 text-[10px] font-medium rounded cursor-pointer transition-colors text-center font-sans"
+                      >
+                        {language === 'de' ? 'Im PopUp versuchen' : 'Try as PopUp'}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => onConnectDrive('redirect')}
+                        className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-505 hover:text-slate-700 text-[10px] font-medium rounded cursor-pointer transition-colors text-center font-sans"
+                      >
+                        {language === 'de' ? 'Google-Weiterleitung (Alternativ)' : 'Google Redirect (Alternative)'}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

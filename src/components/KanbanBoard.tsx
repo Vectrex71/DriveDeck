@@ -110,7 +110,7 @@ const DEFAULT_BOARD_DE: KanbanBoardData = {
           checklists: [
             { id: 'c3', text: 'Discord Server beitreten', completed: true },
             { id: 'c4', text: 'Showcase Text einfügen', completed: false },
-            { id: 'c5', text: 'Link testen (drivedeck.xyz)', completed: false }
+            { id: 'c5', text: 'Link testen (DrivedDeck.Syn-Labs.app)', completed: false }
           ],
           createdAt: Date.now() - 3600000 * 2,
           updatedAt: Date.now() - 3600000 * 2
@@ -225,7 +225,7 @@ const DEFAULT_BOARD_EN: KanbanBoardData = {
           checklists: [
             { id: 'c3', text: 'Join Discord channel', completed: true },
             { id: 'c4', text: 'Paste showcase copy', completed: false },
-            { id: 'c5', text: 'Test domain link (drivedeck.xyz)', completed: false }
+            { id: 'c5', text: 'Test domain link (DrivedDeck.Syn-Labs.app)', completed: false }
           ],
           createdAt: Date.now() - 3600000 * 2,
           updatedAt: Date.now() - 3600000 * 2

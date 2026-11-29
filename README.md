@@ -8,6 +8,12 @@
 [![Offline First](https://img.shields.io/badge/Storage-IndexedDB_Offline_First-10B981)](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 [![Pricing](https://img.shields.io/badge/Pricing-100%25_Free-brightgreen)](#)
+[![Official URL](https://img.shields.io/badge/Official_URL-DrivedDeck.Syn--Labs.app-0288D1)](https://DrivedDeck.Syn-Labs.app)
+
+> ⚠️ **Official Notice — Domain Migration**:  
+> The previous domain **www.DriveDeck.xyz** will be discontinued on **June 4, 2027**.  
+> DriveDeck is available now and permanently at: **[https://DrivedDeck.Syn-Labs.app](https://DrivedDeck.Syn-Labs.app)**.  
+> *Your data remains 100% safe — all notes and documents continue to synchronize directly with your personal Google Drive.*
 
 **DriveDeck** is a modern, privacy-respecting, block-based workspace designed for individuals and teams who want the flexibility of tools like Notion without surrendering their data sovereignty.
 

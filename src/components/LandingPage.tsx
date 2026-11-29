@@ -14,7 +14,6 @@ import {
   FolderSync, 
   ArrowRight, 
   Lock, 
-  Globe2, 
   EyeOff, 
   Layout, 
   Keyboard,
@@ -36,18 +35,27 @@ import {
   Folder,
   X,
   ChevronDown,
-  HelpCircle
+  HelpCircle,
+  Heart
 } from 'lucide-react';
 import { useLanguage } from '../lib/LanguageContext';
+import SupportModal, {
+  GitHubIcon,
+  GITHUB_REPO_URL,
+  SYNLABS_CV_URL,
+  SYNLABS_LOGO_SRC,
+} from './SupportModal';
 
 interface LandingPageProps {
   onConnectDrive: (method: 'popup' | 'redirect') => void;
   onNavigate: (path: string) => void;
+  isAuthenticated?: boolean;
 }
 
-export default function LandingPage({ onConnectDrive, onNavigate }: LandingPageProps) {
+export default function LandingPage({ onConnectDrive, onNavigate, isAuthenticated }: LandingPageProps) {
   const { language, setLanguage, t } = useLanguage();
   const [isImpressumOpen, setIsImpressumOpen] = useState(false);
+  const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   // Mouse interactivity for the background dot grid spotlight effect
@@ -158,8 +166,30 @@ export default function LandingPage({ onConnectDrive, onNavigate }: LandingPageP
 
   return (
     <div id="landing-page-wrapper" className="flex-1 overflow-y-auto bg-slate-50 text-slate-800 font-sans select-none relative">
-      {/* Flag-Selector Floating */}
+      {/* Floating Top-Right Actions: Support Heart, GitHub & Language Selector */}
       <div className="absolute top-4 right-4 flex items-center gap-1.5 z-40">
+        <button
+          type="button"
+          onClick={() => setIsSupportOpen(true)}
+          id="landing-support-heart-btn"
+          className="group p-2 rounded-lg bg-white/90 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 shadow-2xs text-rose-500 cursor-pointer hover:scale-105 transition-all flex items-center justify-center"
+          title={language === 'de' ? 'DriveDeck unterstützen' : 'Support DriveDeck'}
+          aria-label={language === 'de' ? 'DriveDeck unterstützen' : 'Support DriveDeck'}
+        >
+          <Heart className="w-4 h-4 fill-rose-500/15 group-hover:fill-rose-500 transition-colors" />
+        </button>
+        <a
+          href={GITHUB_REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          id="landing-github-top-link"
+          className="p-2 rounded-lg bg-white/90 hover:bg-slate-100 border border-slate-200 hover:border-slate-300 shadow-2xs text-slate-700 hover:text-slate-950 cursor-pointer hover:scale-105 transition-all flex items-center justify-center"
+          title="GitHub — Vectrex71/DriveDeck"
+          aria-label="GitHub Repository"
+        >
+          <GitHubIcon className="w-4 h-4" />
+        </a>
+        <div className="w-px h-5 bg-slate-300/70 mx-0.5" />
         <button
           onClick={() => setThemeLanguage('de')}
           className={`p-1.5 rounded-lg text-lg border cursor-pointer hover:scale-105 transition-all ${
@@ -235,22 +265,37 @@ export default function LandingPage({ onConnectDrive, onNavigate }: LandingPageP
             {t('landing.hero_subtitle')}
           </p>
 
-          <div className="flex flex-col items-center justify-center gap-4 mt-6">
-            <button
-              onClick={() => onConnectDrive('popup')}
-              className="w-full sm:w-auto px-8 py-3 bg-[#4285F4] hover:bg-[#357ae8] text-white font-black rounded-lg shadow-md ring-offset-2 ring-offset-white focus:outline-none focus:ring-2 focus:ring-[#4285F4] transition-all cursor-pointer flex items-center justify-center gap-3 text-sm"
-              id="google-signin-hero-btn"
-            >
-              <span>{t('landing.btn_login')}</span>
-              <ArrowRight className="w-4.5 h-4.5 text-white" />
-            </button>
-            <button
-              onClick={() => onConnectDrive('redirect')}
-              className="text-xs text-slate-500 hover:text-[#4285F4] transition-colors flex items-center gap-1 underline font-semibold cursor-pointer"
-              id="google-signin-redirect-link"
-            >
-              <span>{t('landing.btn_redirect')}</span>
-            </button>
+          <div className="flex flex-col items-center justify-center gap-3 mt-6">
+            {isAuthenticated ? (
+              <button
+                onClick={() => onNavigate('/Willkommen')}
+                className="w-full sm:w-auto px-8 py-3 bg-[#4285F4] hover:bg-[#357ae8] text-white font-black rounded-lg shadow-md ring-offset-2 ring-offset-white focus:outline-none focus:ring-2 focus:ring-[#4285F4] transition-all cursor-pointer flex items-center justify-center gap-3 text-sm"
+                id="workspace-return-hero-btn"
+              >
+                <span>{language === 'de' ? 'Zum Workspace' : 'Open Workspace'}</span>
+                <ArrowRight className="w-4.5 h-4.5 text-white" />
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={() => onConnectDrive('popup')}
+                  className="w-full sm:w-auto px-8 py-3.5 bg-[#4285F4] hover:bg-[#357ae8] text-white font-black rounded-lg shadow-md ring-offset-2 ring-offset-white focus:outline-none focus:ring-2 focus:ring-[#4285F4] transition-all cursor-pointer flex items-center justify-center gap-3 text-sm"
+                  id="google-signin-hero-btn"
+                >
+                  <span>{t('landing.btn_login')}</span>
+                  <ArrowRight className="w-4.5 h-4.5 text-white" />
+                </button>
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <button
+                    onClick={() => onConnectDrive('redirect')}
+                    className="hover:text-[#4285F4] underline cursor-pointer transition-colors"
+                    id="google-signin-redirect-link"
+                  >
+                    <span>{language === 'de' ? 'Alternativ per Google-Weiterleitung (Redirect) anmelden' : 'Or sign in using Google Redirect'}</span>
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -677,13 +722,6 @@ export default function LandingPage({ onConnectDrive, onNavigate }: LandingPageP
 
         {/* CTA Footer */}
         <div className="mt-16 text-center border-t border-slate-200 pt-10 w-full font-sans">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-sky-50 border border-sky-100 rounded-full text-[10px] text-sky-700 font-bold tracking-wide mb-6">
-            <Globe2 className="w-3.5 h-3.5 text-sky-600" />
-            <span>Offizielle Projekt-Domain:</span>
-            <a href="https://drivedeck.xyz" target="_blank" rel="noopener noreferrer" className="underline hover:text-sky-900 font-mono">drivedeck.xyz</a>
-            <span className="bg-sky-200 text-sky-800 px-1.5 py-0.2 rounded-full text-[8px] uppercase">{t('common.active')}</span>
-          </div>
-
           <p className="text-xs text-slate-500 italic mb-4">
             {language === 'de' ? 'Bereit für ein neues Level an digitaler Souveränität?' : 'Ready for complete digital workspace sovereignty?'}
           </p>
@@ -698,10 +736,10 @@ export default function LandingPage({ onConnectDrive, onNavigate }: LandingPageP
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 font-sans mt-2 border-t border-slate-100 pt-5 gap-3 flex-wrap">
-            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left flex-wrap">
+          <div className="flex flex-col sm:flex-row items-center justify-center text-[11px] text-slate-400 font-sans mt-2 border-t border-slate-100 pt-5 gap-3 flex-wrap">
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center flex-wrap">
               <span>© {new Date().getFullYear()} DriveDeck. {language === 'de' ? 'Alle Rechte vorbehalten.' : 'All rights reserved.'}</span>
-              <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+              <div className="flex items-center gap-3 flex-wrap justify-center">
                 <button 
                   onClick={() => setIsImpressumOpen(true)} 
                   className="hover:text-slate-600 underline cursor-pointer transition-colors"
@@ -727,11 +765,45 @@ export default function LandingPage({ onConnectDrive, onNavigate }: LandingPageP
                 >
                   {t('landing.footer_terms')}
                 </a>
+                <span className="text-slate-300">|</span>
+                <a
+                  href={GITHUB_REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-slate-700 transition-colors cursor-pointer"
+                  id="footer-link-github"
+                  title="GitHub — Vectrex71/DriveDeck"
+                >
+                  <GitHubIcon className="w-3.5 h-3.5" />
+                  <span>GitHub</span>
+                </a>
+                <span className="text-slate-300">|</span>
+                <button
+                  type="button"
+                  onClick={() => setIsSupportOpen(true)}
+                  className="group inline-flex items-center gap-1 hover:text-rose-600 transition-colors cursor-pointer"
+                  id="footer-link-support"
+                  title={language === 'de' ? 'DriveDeck unterstützen' : 'Support DriveDeck'}
+                >
+                  <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500/15 group-hover:fill-rose-500 transition-colors" />
+                  <span>{language === 'de' ? 'Unterstützen' : 'Support'}</span>
+                </button>
+                <span className="text-slate-300">|</span>
+                <a
+                  href={SYNLABS_CV_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="footer-synlabs-logo-link"
+                  title="SynLabs — hj-wuethrich.cv"
+                  className="inline-flex items-center opacity-80 hover:opacity-100 transition-opacity"
+                >
+                  <img
+                    src={SYNLABS_LOGO_SRC}
+                    alt="SynLabs"
+                    className="h-[13px] w-[56px] object-fill rounded-[2px]"
+                  />
+                </a>
               </div>
-            </div>
-            <div className="flex items-center gap-3 mt-2 sm:mt-0 select-none">
-              <span className="font-mono text-[10px] bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 text-slate-500">100% Serverless SPA</span>
-              <span className="font-mono text-[10px] bg-emerald-50 border border-emerald-100 rounded px-1.5 py-0.5 text-emerald-600">GDPR Compliant</span>
             </div>
           </div>
         </div>
@@ -802,6 +874,8 @@ export default function LandingPage({ onConnectDrive, onNavigate }: LandingPageP
           </div>
         </div>
       )}
+      {/* Support / Donation Modal */}
+      <SupportModal isOpen={isSupportOpen} onClose={() => setIsSupportOpen(false)} />
     </div>
   );
 

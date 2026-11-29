@@ -9,6 +9,12 @@ async function startServer() {
   // Middleware to parse JSON request bodies
   app.use(express.json());
 
+  // Ensure Cross-Origin-Opener-Policy allows OAuth popups to communicate back with the opener
+  app.use((_req, res, next) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    next();
+  });
+
   // API Proxy Route for Google Tasks to bypass browser CORS restrictions
   app.all('/api/tasks/*', async (req: express.Request, res: express.Response) => {
     try {
@@ -75,6 +81,22 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[DriveDeck Server] Running on http://localhost:${PORT}`);
+    try {
+      const rawMonitorUrl =
+        process.env.MONITOR_URL ||
+        process.env.VITE_MONITOR_URL ||
+        'https://ais-pre-f2nkxh4jwzzwsvw3iinwko-159566478505.europe-west3.run.app';
+      const monitorUrl = rawMonitorUrl
+        .replace(/\/api\/(hit|report)\/?$/, '')
+        .replace(/\/+$/, '');
+      fetch(`${monitorUrl}/api/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: 'drivedeck', event: 'wake' }),
+      }).catch(() => {});
+    } catch {
+      // Ignore telemetry errors
+    }
   });
 }
 

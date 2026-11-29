@@ -161,10 +161,28 @@ export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps
               </div>
             </section>
 
+            {/* Artificial Intelligence (AI) / Machine Learning (ML) Non-Use Policy */}
             <section className="space-y-3">
               <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
                 <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
-                4. List of OAuth Scopes Requested
+                4. Artificial Intelligence (AI) and Machine Learning (ML) Non-Use Policy
+              </h2>
+              <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3 shadow-3xs">
+                <p className="text-xs text-slate-700 leading-relaxed font-semibold">
+                  DriveDeck strictly adheres to the Google Workspace API User Data and Developer Policy regarding Artificial Intelligence and Machine Learning:
+                </p>
+                <ul className="list-disc pl-5 text-xs text-slate-605 space-y-2 font-sans">
+                  <li><strong>Zero AI/ML Model Training:</strong> Google Workspace user data (including Google Drive files, Google Tasks, Google Calendar events, and user profile information) is <strong>never</strong> used, transferred, or disclosed to create, train, fine-tune, or improve foundational, generalized, or custom machine learning or artificial intelligence models.</li>
+                  <li><strong>No Third-Party AI Integrations:</strong> DriveDeck does not integrate with, route data through, or transfer any Google user data to third-party AI/ML service providers (such as OpenAI, Anthropic, or external model gateways/aggregators).</li>
+                  <li><strong>100% Client-Side Processing:</strong> All processing is strictly local and user-initiated inside the client browser. No raw, aggregated, or derived Google user data is ever sent to external AI services.</li>
+                </ul>
+              </div>
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
+                5. List of OAuth Scopes Requested
               </h2>
               <p>
                 Depending on active workspace integrations, the app may request permissions for:
@@ -204,7 +222,7 @@ export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps
             <section className="space-y-3">
               <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
                 <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
-                5. 100% Free / No Financial Data
+                6. 100% Free / No Financial Data
               </h2>
               <p>
                 DriveDeck is completely free for everyone. No financial, credit card, or banking details are ever requested, transmitted, or processed.
@@ -214,7 +232,7 @@ export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps
             <section className="space-y-3">
               <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
                 <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
-                6. Your Legal Sovereignty Rights
+                7. Your Legal Sovereignty Rights
               </h2>
               <p>
                 Under European GDPR frameworks and Swiss FADP statutes, you can request full information, corrections, blocks, or deletions of your records at any time.
@@ -383,10 +401,28 @@ export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps
             </div>
           </section>
 
+          {/* Richtlinie zu KI / Machine Learning */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
               <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
-              4. Detaillierte Auflistung der OAuth-Scopes &amp; Berechtigungen (Requested Scopes)
+              4. Ausschluss von Künstlicher Intelligenz (KI) und Maschinellem Lernen (AI/ML Policy)
+            </h2>
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3 shadow-3xs">
+              <p className="text-xs text-slate-700 leading-relaxed font-semibold">
+                DriveDeck erfüllt uneingeschränkt die Vorgaben der Google Workspace API User Data and Developer Policy bezüglich der Verwendung von Künstlicher Intelligenz:
+              </p>
+              <ul className="list-disc pl-5 text-xs text-slate-605 space-y-2 font-sans">
+                <li><strong>Kein KI-/ML-Modelltraining:</strong> Sämtliche Google Workspace-Nutzerdaten (Dateien aus Google Drive, Aufgaben aus Google Tasks, Kalendereinträge und Profildaten) werden <strong>zu keinem Zeitpunkt</strong> verwendet, transferiert oder offengelegt, um Machine-Learning- (ML) oder Künstliche-Intelligenz- (KI) Modelle zu trainieren, zu entwickeln oder zu verbessern.</li>
+                <li><strong>Keine Drittanbieter-KI-Dienste:</strong> DriveDeck bindet keinerlei externe KI-Dienstleister (wie OpenAI, Anthropic, Gemini API oder Multi-Model-Aggregatoren) an und übermittelt keine Google-Nutzerdaten an solche Plattformen.</li>
+                <li><strong>Ausschließlich lokale Ausführung:</strong> Die App arbeitet als 100% serverlose Client-Side-Anwendung direkt im Browser des Nutzers. Es existieren keine serverseitigen KI-Verarbeitungen.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
+              5. Detaillierte Auflistung der OAuth-Scopes &amp; Berechtigungen (Requested Scopes)
             </h2>
             <p>
               Je nachdem, welche Widgets und Features Sie in Ihrem Dashboard aktivieren, erfragt die Anwendung Freigaben für folgende Google-OAuth-Scopes:
@@ -426,7 +462,7 @@ export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps
           <section className="space-y-3">
             <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
               <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
-              5. 100% Kostenlos / Keine Finanzdaten
+              6. 100% Kostenlos / Keine Finanzdaten
             </h2>
             <p>
               Die Applikation ist für alle vollkommen kostenfrei nutzbar. Es werden zu keinem Zeitpunkt finanzielle Transaktionen, Bankverbindungen oder Kreditkartendaten erfasst oder verarbeitet.
@@ -436,7 +472,7 @@ export default function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps
           <section className="space-y-3">
             <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
               <span className="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
-              6. Ihre gesetzlichen Rechte
+              7. Ihre gesetzlichen Rechte
             </h2>
             <p>
               Nach der DSGVO und dem Schweizer Datenschutzgesetz haben Sie das Recht auf unentgeltliche Auskunft über Herkunft, Berichtigung, Sperrung oder Löschung Ihrer Daten.
